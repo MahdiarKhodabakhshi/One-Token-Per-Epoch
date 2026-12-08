@@ -11,7 +11,7 @@ analyses (inference cost, per-stage scores, statistic ablation, artifact sensiti
 log vs. linear power, frame length).
 
 <p align="center">
-  <img src="docs/assets/pipeline.png" width="900" alt="Each 30-s EEG epoch is cut into 14 overlapping 4-s frames; their log spectra give a global Welch spectrum and order-free local statistics (max, mean, std), which are projected and summed into one 256-d token per epoch and decoded by a 6-layer causal transformer.">
+  <img src="docs/assets/pipeline.gif" width="900" alt="Each 30-s EEG epoch is cut into 14 overlapping 4-s frames; their log spectra give a global Welch spectrum and order-free local statistics (max, mean, std), which are projected and summed into one 256-d token per epoch and decoded by a 6-layer causal transformer.">
 </p>
 
 Each 30-s epoch becomes **one token**. The token combines the epoch's global log spectrum with
