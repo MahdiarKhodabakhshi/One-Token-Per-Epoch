@@ -1,7 +1,8 @@
 """One token per 30-s epoch, decoded by a causal sequence model.
 
-Tokenizers (frontends): `tf64` uses the global spectrum only; `pooled` adds mean /
-population-std / max over local frames (or any subset); `cnn` encodes the local
+Tokenizers (frontends): `global` uses the global spectrum only; `global_mlp` adds a
+residual MLP on the global spectrum (the parameter-comparable control); `pooled` adds
+mean / population-std / max over local frames (or any subset); `cnn` encodes the local
 frames with a small 1-D CNN. Sequence models: the 6-layer TimesFM-2.5 decoder
 (trained from scratch), or the GRU / epoch-only MLP controls.
 
@@ -19,7 +20,7 @@ from transformers.models.timesfm2_5.modeling_timesfm2_5 import (
 )
 
 STATISTICS = ("mean", "std", "max")
-FRONTENDS = ("tf64", "pooled", "cnn")
+FRONTENDS = ("global", "global_mlp", "pooled", "cnn")
 SEQUENCE_MODELS = ("transformer", "gru", "mlp")
 
 
@@ -141,6 +142,14 @@ class SleepStager(nn.Module):
                 nn.Conv1d(cnn_width, cnn_width, 3, padding=1), nn.GELU(),
             )
             self.local_projection = nn.Linear(2 * cnn_width, hidden)
+        elif frontend == "global_mlp":
+            # Width matches the pooled projection's parameter count: 3*CB*d / (CB + d + 1).
+            width = max(1, round(3 * n_cb * hidden / (n_cb + hidden + 1)))
+            self.global_residual = nn.Sequential(nn.Linear(n_cb, width), nn.GELU(), nn.Linear(width, hidden))
+            for m in self.global_residual:
+                if isinstance(m, nn.Linear):
+                    nn.init.normal_(m.weight, std=.02)
+                    nn.init.zeros_(m.bias)
         if sequence != "transformer":
             self.decoder = ControlDecoder(self.decoder.patch_in, self.decoder.out_norm, sequence, hidden, layers)
 
@@ -148,9 +157,12 @@ class SleepStager(nn.Module):
         b, t, c, slots, f = x.shape
         if (c, f) != (self.n_ch, self.n_bins) or slots < 2:
             raise ValueError(f"Unexpected spectral shape: {tuple(x.shape)}")
-        token = self.decoder.patch_in(x[:, :, :, 0, :].reshape(b, t, c * f))
-        if self.frontend == "tf64":
+        global_spectrum = x[:, :, :, 0, :].reshape(b, t, c * f)
+        token = self.decoder.patch_in(global_spectrum)
+        if self.frontend == "global":
             return token
+        if self.frontend == "global_mlp":
+            return token + self.global_residual(global_spectrum)
         local = x[:, :, :, 1:, :].permute(0, 1, 2, 4, 3).reshape(b * t, c * f, slots - 1)
         if self.frontend == "pooled":
             pooled = {"mean": lambda: local.mean(-1), "std": lambda: local.std(-1, unbiased=False),

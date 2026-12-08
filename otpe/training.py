@@ -25,7 +25,8 @@ class TrainConfig:
     cache: str
     split: str                      # hmc | sedf_a | sedf_b
     out: str
-    frontend: str = "pooled"        # tf64 | pooled | cnn
+    fold: int = 0                   # Sleep-EDF outer test fold, 0-4
+    frontend: str = "pooled"        # global | global_mlp | pooled | cnn
     stats: tuple = STATISTICS       # pooled statistics, any subset of mean,std,max
     sequence: str = "transformer"   # transformer | gru | mlp
     power: str = "log"              # log | linear
@@ -61,7 +62,7 @@ def train(cfg: TrainConfig) -> dict:
     torch.backends.cudnn.benchmark = False
     torch.backends.cudnn.deterministic = True
 
-    groups, manifest = load_split(cfg.cache, cfg.split, ("train", "val"), cfg.power)
+    groups, manifest = load_split(cfg.cache, cfg.split, ("train", "val"), cfg.power, cfg.fold)
     stats = fit_train_statistics(groups["train"])
     np.savez(out / "train_statistics.npz", **stats)
     train_chunks = chunk_records(groups["train"], cfg.max_len)
@@ -83,7 +84,7 @@ def train(cfg: TrainConfig) -> dict:
         python=platform.python_version(), torch=torch.__version__, cuda=torch.version.cuda,
         gpu=torch.cuda.get_device_name(device) if device.type == "cuda" else None, git_commit=_git_commit())
     (out / "config.json").write_text(json.dumps(config, indent=2) + "\n")
-    LOG.info("%s %s/%s seed %d: %d parameters", cfg.split, cfg.frontend, cfg.sequence, cfg.seed, config["parameters"])
+    LOG.info("%s fold %d %s/%s seed %d: %d parameters", cfg.split, cfg.fold, cfg.frontend, cfg.sequence, cfg.seed, config["parameters"])
 
     best_kappa, best_epoch, best_metrics = -float("inf"), None, None
     start = time.monotonic()

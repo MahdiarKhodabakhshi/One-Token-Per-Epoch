@@ -36,10 +36,12 @@ saved with each run and reused unchanged for validation and test.
 | Corpus | Channels | Rate | Split | Train / val / test |
 |---|---|---|---|---|
 | HMC v1.1 | F4-M1, C4-M1, O2-M1, C3-M2 | 256 Hz | `hmc`: NeuroLM positional split (first 100 sorted recordings train, next 25 validation, last 26 test) | 91,248 / 22,124 / 23,871 epochs |
-| Sleep-EDF Expanded (cassette) | Fpz-Cz, Pz-Oz | 100 Hz | `sedf_a` / `sedf_b`: outer fold 0 of a 5-fold subject split (seed 42) is the test set (16 subjects, 38,269 epochs); the remaining subjects are split into train / validation with seed 20260908 (A) or 20260909 (B) | A: 125,028 / 32,172 / 38,269 epochs |
+| Sleep-EDF Expanded (cassette) | Fpz-Cz, Pz-Oz | 100 Hz | `sedf_a --fold k`: subjects are shuffled with seed 42 into five outer folds; fold k is the test set and 20% of the remaining subjects (rounded up, seed 20260908) form the validation set. `sedf_b` uses inner seed 20260909 instead | Folds 0–2: 49 / 13 / 16 subjects; folds 3–4: 50 / 13 / 15 subjects. The five test folds cover all 195,469 epochs |
 
 HMC keeps all scored epochs. Sleep-EDF merges R&K stages 3 and 4 into N3, drops movement
 and unknown epochs, and keeps 30 minutes of wake around the sleep period. Both nights of a
-Sleep-EDF subject always stay in the same split. Split roles are computed from subject IDs
+Sleep-EDF subject always stay in the same split. The validation comparisons (paper Table 3) use
+outer fold 0 with the two overlapping inner splits A and B; the test results (paper Table 2) use all
+five outer folds with inner split A. Split roles are computed from subject IDs
 when a cache is loaded (`otpe.datasets.split_roles`). The cache itself is split-agnostic,
 and test recordings are only loaded by `scripts/evaluate.py`.

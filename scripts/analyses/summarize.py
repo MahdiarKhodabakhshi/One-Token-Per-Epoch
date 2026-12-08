@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Additional analyses B, C, E and F from runs/ -> results/analyses/*.csv and tables.md.
 
-B: per-stage recall / F1, global (tf64) vs pooled, with paired recall intervals and confusions.
+B: per-stage recall / F1, global vs pooled, with paired recall intervals and confusions.
 C: pooled-statistic subsets vs the full pooled and the global model.
 E: linear instead of log power.  F: 2-s and 8-s frames instead of 4-s.
 """
@@ -26,7 +26,7 @@ ARMS = {  # experiment, label: run directory under runs/
     "E": {"linear power": "hmc/pooled_linear"},
     "F": {"2-s frames, 1-s hop (J = 29)": "hmc_2s/pooled", "8-s frames, 4-s hop (J = 6)": "hmc_8s/pooled"},
 }
-REFERENCE = {"global": "hmc/tf64", "pooled": "hmc/pooled"}
+REFERENCE = {"global": "hmc/global", "pooled": "hmc/pooled"}
 
 
 def mean_sd(values):
@@ -102,7 +102,7 @@ def experiment(name, title, runs, refs, out, md):
     check_aligned(refs["pooled"], *arms.values())
     rows = []
     md += [f"## {title}", "", "| Model | Params | Best epochs | Val BAC | Test BAC | Test κ | Test wF1 |", "|---|---:|---:|---:|---:|---:|---:|"]
-    shown = {**({"global (tf64)": refs["global"]} if name == "C" else {}), "full pooled (4-s, log)": refs["pooled"], **arms}
+    shown = {**({"global": refs["global"]} if name == "C" else {}), "full pooled (4-s, log)": refs["pooled"], **arms}
     for label, group in shown.items():
         cells = [f"{group[0]['parameters']:,}", "/".join(str(r["best_epoch"]) for r in group),
                  "{:.2f} ± {:.2f}".format(*mean_sd([r["val_bac"] for r in group])),

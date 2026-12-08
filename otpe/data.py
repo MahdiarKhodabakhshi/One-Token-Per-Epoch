@@ -55,11 +55,11 @@ def build_cache(corpus: str, raw_root, out, frame_sec: float = 4.0, workers: int
     return manifest
 
 
-def load_split(cache, split: str, roles=("train", "val"), power: str = "log"):
+def load_split(cache, split: str, roles=("train", "val"), power: str = "log", fold: int = 0):
     """Records (frames, labels, key) per role. Test records are returned only when asked for."""
     cache = Path(cache)
     manifest = json.loads((cache / "manifest.json").read_text())
-    assigned = split_roles(manifest["corpus"], [r["subject"] for r in manifest["records"]], split)
+    assigned = split_roles(manifest["corpus"], [r["subject"] for r in manifest["records"]], split, fold)
     groups = {role: [] for role in roles}
     for record, role in zip(manifest["records"], assigned):
         if role not in groups:

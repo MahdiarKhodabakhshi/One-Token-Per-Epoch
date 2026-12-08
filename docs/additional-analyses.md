@@ -46,7 +46,7 @@ help at batch 1.
 
 ## B. Per-stage results
 
-Pooled vs. global (tf64), test recall per stage, in percentage points:
+Pooled vs. global, test recall per stage, in percentage points:
 
 | Stage | Global recall | Pooled recall | Δ recall | 95% interval |
 | --- | ---: | ---: | ---: | ---: |

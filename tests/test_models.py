@@ -18,7 +18,8 @@ def test_frames_per_epoch(frame_sec, frames):
 
 
 @pytest.mark.parametrize("frontend,stats,sequence,params", [
-    ("tf64", ("mean", "std", "max"), "transformer", 2_433_349),
+    ("global", ("mean", "std", "max"), "transformer", 2_433_349),
+    ("global_mlp", ("mean", "std", "max"), "transformer", 2_630_084),
     ("pooled", ("mean", "std", "max"), "transformer", 2_630_213),
     ("pooled", ("mean", "std"), "transformer", 2_564_677),
     ("pooled", ("max",), "transformer", 2_499_141),

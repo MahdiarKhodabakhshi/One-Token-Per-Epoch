@@ -34,7 +34,7 @@ def main():
         return
     model, stats, config, epoch = load_run(args.run, args.device)
     cache = args.cache or config["cache"]
-    groups, manifest = load_split(cache, config["split"], ("val", "test"), config.get("power", "log"))
+    groups, manifest = load_split(cache, config["split"], ("val", "test"), config.get("power", "log"), config.get("fold", 0))
 
     validation, _ = evaluate_records(model, groups["val"], stats, args.device, config["max_len"])
     stored = json.loads((args.run / "result.json").read_text())["metrics"]
@@ -46,7 +46,7 @@ def main():
     subject = {r["key"]: r["subject"] for r in manifest["records"]}
     table["subject_id"] = np.array([subject[k] for k in table["recording_id"]], dtype=np.int64)
     np.savez_compressed(args.run / "test_epochs.npz", **table)
-    result = dict(split="test", data_split=config["split"], metrics=metrics, best_epoch=epoch,
+    result = dict(split="test", data_split=config["split"], fold=config.get("fold", 0), metrics=metrics, best_epoch=epoch,
                   parameters=config["parameters"], validation_metrics=validation,
                   test_recordings=len(groups["test"]), test_subjects=len(set(table["subject_id"].tolist())))
     (args.run / "test_result.json").write_text(json.dumps(result, indent=2) + "\n")

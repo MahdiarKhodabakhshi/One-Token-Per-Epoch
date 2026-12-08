@@ -106,16 +106,27 @@ def load_recording(corpus: str, psg: Path, hyp: Path, feature_fn) -> Recording:
     return Recording(key, subject, night, values[keep].astype(np.float32), labels[keep])
 
 
-def split_roles(corpus: str, subjects: np.ndarray, split: str) -> np.ndarray:
-    """'train' / 'val' / 'test' per recording for a named split (hmc, sedf_a or sedf_b)."""
+SEDF_FOLDS = 5
+
+
+def split_roles(corpus: str, subjects: np.ndarray, split: str, fold: int = 0) -> np.ndarray:
+    """'train' / 'val' / 'test' per recording for a named split.
+
+    hmc: the fixed NeuroLM split. sedf_a / sedf_b: Sleep-EDF outer fold `fold` (0-4) is the
+    test set; the remaining subjects are split into train / validation with inner seed A or B.
+    """
     subjects = np.asarray(subjects)
     if corpus == "hmc" and split == "hmc":
+        if fold != 0:
+            raise ValueError("HMC has a single fixed split")
         return np.where(subjects <= HMC_TRAIN_MAX_SUBJECT, "train",
                         np.where(subjects <= HMC_VAL_MAX_SUBJECT, "val", "test"))
     if corpus == "sedf" and split in SEDF_INNER_SEEDS:
+        if fold not in range(SEDF_FOLDS):
+            raise ValueError(f"Sleep-EDF outer fold must be 0-{SEDF_FOLDS - 1}")
         unique = np.unique(subjects)
-        folds = np.array_split(np.random.default_rng(SEDF_FOLD_SEED).permutation(unique), 5)
-        test = np.isin(subjects, folds[0])
+        folds = np.array_split(np.random.default_rng(SEDF_FOLD_SEED).permutation(unique), SEDF_FOLDS)
+        test = np.isin(subjects, folds[fold])
         pool = np.unique(subjects[~test])
         val_subjects = np.random.default_rng(SEDF_INNER_SEEDS[split]).permutation(pool)[:int(np.ceil(.2 * len(pool)))]
         val = np.isin(subjects, val_subjects)

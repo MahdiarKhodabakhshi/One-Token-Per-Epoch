@@ -30,7 +30,7 @@ from otpe.features import epoch_spectral_frames, log_spaced_edges
 SETTINGS = {"primary": dict(ptp_uv=500.0, percentile=99.0), "sensitivity": dict(ptp_uv=300.0, percentile=99.5)}
 FLAT_SD_UV, FLAT_WINDOW = 0.5, 5 * 256
 EPOCH = 30 * 256
-MODELS = {"global": "hmc/tf64", "pooled": "hmc/pooled", "no_max": "hmc/pooled_mean_std"}
+MODELS = {"global": "hmc/global", "pooled": "hmc/pooled", "no_max": "hmc/pooled_mean_std"}
 SEEDS = (1, 2, 3)
 
 

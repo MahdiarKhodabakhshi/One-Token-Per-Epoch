@@ -9,11 +9,12 @@ python scripts/train.py --cache data/cache/hmc_4s --split hmc --frontend pooled 
 
 | Option | Values | Meaning |
 |---|---|---|
-| `--frontend` | `tf64`, `pooled`, `cnn` | global spectrum only; plus pooled local statistics; plus a local 1-D CNN |
+| `--frontend` | `global`, `global_mlp`, `pooled`, `cnn` | global spectrum only; plus a residual MLP on the global spectrum (parameter-comparable control); plus pooled local statistics; plus a local 1-D CNN |
 | `--stats` | e.g. `mean,std` | pooled statistics (default `mean,std,max`) |
 | `--sequence` | `transformer`, `gru`, `mlp` | causal decoder, or the GRU / epoch-only MLP controls |
 | `--power` | `log`, `linear` | log power (default), or linear power for the ablation |
 | `--split` | `hmc`, `sedf_a`, `sedf_b` | see [data preparation](data-preparation.md) |
+| `--fold` | `0`–`4` | Sleep-EDF outer test fold (default 0) |
 
 The fixed recipe is as follows.
 - **Chunking:** chunks of at most 400 epochs, with context and positions reset at each chunk.
@@ -46,19 +47,27 @@ visible GPUs (`--per-gpu` concurrent jobs per GPU). Finished runs are skipped, s
 can be re-run safely.
 
 ```bash
-python scripts/jobs.py paper-train    > jobs_train.txt   # 45 runs: 5 models x 3 splits x seeds 1-3
+python scripts/jobs.py paper-train    > jobs_train.txt   # 56 runs (listed below)
 python scripts/run_parallel.py jobs_train.txt --per-gpu 3
 python scripts/jobs.py analyses-train > jobs_extra.txt   # 27 runs for the additional analyses
 python scripts/run_parallel.py jobs_extra.txt --per-gpu 3
 ```
 
-On 4 H200 GPUs the 45 paper runs take about an hour, dominated by the CNN. The additional runs take about 15 minutes.
+The 56 paper runs are:
+- **Table 3 (validation):** global, pooled, local CNN, pooled GRU and epoch MLP on HMC and on
+  Sleep-EDF inner splits A and B, seeds 1–3 (45 runs).
+- **Table 1:** the Global + MLP control on HMC, seeds 1–3 (3 runs).
+- **Table 2:** global and pooled on Sleep-EDF outer folds 1–4, seed 1 (8 runs). Fold 0 reuses
+  the split-A seed-1 runs (`runs/sedf_a/*_seed1`), as in the paper.
 
-Model sizes on HMC (4 channels):
+On 4 H200 GPUs this takes about an hour, dominated by the CNN. The additional runs take about 15 minutes.
+
+Model sizes on HMC (4 channels; the pooled transformer has 2.50M parameters on 2-channel Sleep-EDF):
 
 | Model | Parameters |
 |---|---:|
-| tf64 transformer | 2,433,349 |
+| global transformer | 2,433,349 |
+| global + MLP transformer | 2,630,084 |
 | pooled transformer | 2,630,213 |
 | pooled GRU | 2,632,709 |
 | pooled transformer, two statistics | 2,564,677 |

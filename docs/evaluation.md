@@ -5,7 +5,7 @@
 ```bash
 python scripts/evaluate.py --run runs/hmc/pooled_seed1
 # or every model reported on test:
-python scripts/jobs.py paper-test > jobs_test.txt && python scripts/run_parallel.py jobs_test.txt
+python scripts/jobs.py paper-test > jobs_test.txt && python scripts/run_parallel.py jobs_test.txt   # 22 runs
 ```
 
 The selected checkpoint is first re-scored on validation, and it must reproduce the stored
@@ -26,9 +26,10 @@ python scripts/summarize_paper.py        # -> results/paper_tables.md, results/p
 
 - Test epochs are pooled across recordings before computing accuracy, balanced accuracy (BAC,
   the mean recall over W, N1, N2, N3 and REM), Cohen's κ and support-weighted F1.
-- Results are mean ± sample SD over seeds 1–3. A paired Δ is the mean ± SD of the
-  within-seed differences.
-- Intervals are percentile 95% intervals from 2,000 subject-cluster bootstrap draws
+- HMC results are mean ± sample SD over seeds 1–3. Sleep-EDF results are mean ± sample SD over the
+  five outer folds with training seed 1, so that SD describes variation across subject folds, not seeds.
+  A paired Δ is the mean ± SD of the within-seed (or within-fold) differences.
+- HMC intervals are percentile 95% intervals from 2,000 subject-cluster bootstrap draws
   (seed 20260909, `otpe.evaluation.paired_bootstrap`).
   - Each draw resamples whole test subjects jointly for both models and all seeds.
     Both Sleep-EDF nights of a subject move together.

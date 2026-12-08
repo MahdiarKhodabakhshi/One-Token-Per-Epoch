@@ -27,6 +27,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cache", required=True)
     ap.add_argument("--split", choices=("hmc", "sedf_a", "sedf_b"), required=True)
+    ap.add_argument("--fold", type=int, choices=range(5), default=0, help="Sleep-EDF outer test fold")
     ap.add_argument("--out", required=True)
     ap.add_argument("--frontend", choices=FRONTENDS, default="pooled")
     ap.add_argument("--stats", type=statistics, default=STATISTICS, help="pooled statistics, e.g. mean,std")
