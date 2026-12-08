@@ -1,0 +1,10 @@
+# Versions used for the paper results (Python 3.12, CUDA 12.6).
+# Install torch from the matching wheel index first, e.g.
+#   pip install torch==2.7.0 --index-url https://download.pytorch.org/whl/cu126
+torch==2.7.0
+transformers==5.12.0
+numpy==2.2.6
+scipy==1.15.3
+scikit-learn==1.7.2
+mne==1.12.1
+pytest

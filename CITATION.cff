@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper."
+title: "One Token Per Epoch: Pooled Local Spectral Statistics for Compact EEG Sleep Staging"
+authors:
+  - family-names: Khodabakhshi
+    given-names: Mahdiar
+    affiliation: Toronto Metropolitan University
+  - family-names: Khan
+    given-names: Naimul
+    affiliation: Toronto Metropolitan University
+license: MIT
+preferred-citation:
+  type: conference-paper
+  title: "One Token Per Epoch: Pooled Local Spectral Statistics for Compact EEG Sleep Staging"
+  authors:
+    - family-names: Khodabakhshi
+      given-names: Mahdiar
+    - family-names: Khan
+      given-names: Naimul
+  collection-title: "IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+  year: 2027

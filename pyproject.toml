@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "otpe"
+version = "1.0.0"
+description = "One Token Per Epoch: Pooled Local Spectral Statistics for Compact EEG Sleep Staging"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Mahdiar Khodabakhshi" }, { name = "Naimul Khan" }]
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.7",
+    "transformers==5.12.0",
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "scikit-learn>=1.5",
+    "mne>=1.8",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["otpe"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
